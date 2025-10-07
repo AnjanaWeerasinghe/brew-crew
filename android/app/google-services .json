@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "546611023895",
+    "project_id": "brew-crew-98a99",
+    "storage_bucket": "brew-crew-98a99.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:546611023895:android:31873890f063b369a8cc52",
+        "android_client_info": {
+          "package_name": "com.example.brew_crew"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfRnNc5X2a_T6GfZAKHAag2vAo6NPTqAU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
