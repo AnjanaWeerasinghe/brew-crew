@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
+import 'cart_screen.dart';
 import 'dart:async';
 
 class HomeScreen extends StatefulWidget {
@@ -17,11 +18,10 @@ class _HomeScreenState extends State<HomeScreen> {
   StreamSubscription? _productsSub;
   List<Map<String, dynamic>> _products = [];
   int _cartCount = 0;
+  final List<Map<String, dynamic>> _cartItems = [];
   String _role = 'customer';
 
-  void _addToCart() {
-    setState(() => _cartCount++);
-  }
+  
 
   Future<void> _loadRoleAndProducts() async {
     final user = _auth.currentUser;
@@ -72,6 +72,68 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void _openProductDetails(Map<String, dynamic> product) {
+    int qty = 1;
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(product['name'] ?? '', style: GoogleFonts.openSans(fontSize: 20, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              Text('Price: ${(product['price'] ?? 0).toString()}', style: GoogleFonts.openSans(fontSize: 16)),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const Text('Quantity:'),
+                  const SizedBox(width: 12),
+                  IconButton(
+                    icon: const Icon(Icons.remove),
+                    onPressed: () {
+                      if (qty > 1) {
+                        qty--;
+                        // rebuild sheet
+                        (context as Element).markNeedsBuild();
+                      }
+                    },
+                  ),
+                  Text('$qty'),
+                  IconButton(
+                    icon: const Icon(Icons.add),
+                    onPressed: () {
+                      qty++;
+                      (context as Element).markNeedsBuild();
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    // add to cart
+                    setState(() {
+                      _cartItems.add({'product': product, 'qty': qty});
+                      _cartCount = _cartItems.fold<int>(0, (s, e) => s + (e['qty'] as int));
+                    });
+                    Navigator.of(context).pop();
+                  },
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.brown),
+                  child: const Text('Add to cart'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = _auth.currentUser;
@@ -85,11 +147,27 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.brown,
         title: Text('Brew Crew', style: GoogleFonts.openSans()),
         actions: [
-          if (_cartCount > 0)
+          if (_cartCount > 0) ...[
+            IconButton(
+              onPressed: () async {
+                final result = await Navigator.of(context).push<bool?>(
+                  MaterialPageRoute(builder: (_) => CartScreen(items: _cartItems)),
+                );
+                // if order placed, clear cart
+                if (result == true) {
+                  setState(() {
+                    _cartItems.clear();
+                    _cartCount = 0;
+                  });
+                }
+              },
+              icon: const Icon(Icons.shopping_cart),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Center(child: Text('Cart ($_cartCount)')),
+              child: Center(child: Text('$_cartCount')),
             ),
+          ],
           if (_role == 'owner')
             IconButton(onPressed: _showAddProductDialog, icon: const Icon(Icons.add)),
           IconButton(
@@ -159,10 +237,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton(
-                                  onPressed: _addToCart,
-                                  style: ElevatedButton.styleFrom(backgroundColor: Colors.brown),
-                                  child: const Text('Add to cart'),
-                                ),
+                                    onPressed: () => _openProductDetails(p),
+                                    style: ElevatedButton.styleFrom(backgroundColor: Colors.brown),
+                                    child: const Text('Add to cart'),
+                                  ),
                               )
                             ],
                           ),

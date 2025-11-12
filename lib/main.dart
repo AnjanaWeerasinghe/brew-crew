@@ -3,7 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'screens/login_screen.dart';
-import 'screens/home_screen.dart';
+import 'screens/menu_screen.dart';
 
 // Note: You must add platform Firebase config files (google-services.json / GoogleService-Info.plist)
 
@@ -56,7 +56,7 @@ class AuthGate extends StatelessWidget {
           return const Scaffold(body: Center(child: CircularProgressIndicator()));
         }
         if (snapshot.hasData && snapshot.data != null) {
-          return const HomeScreen();
+          return const MenuScreen();
         }
         return const LoginScreen();
       },
